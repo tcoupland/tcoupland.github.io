@@ -1,0 +1,42 @@
+# Site settings — edit these
+title: Tom Coupland
+author: Tom Coupland
+description: >-
+  Occasional writing on software architecture, platforms and engineering.
+url: "https://tcoupland.github.io"   # change to your own domain if you add one
+baseurl: ""
+
+# Default image for LinkedIn / social preview cards (1200x630).
+# Override per post with `image: /assets/whatever.png` in the front matter.
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/og-default.png
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+# Social links shown in the footer (minima). Uncomment/edit as needed.
+github_username: tcoupland
+linkedin_username: tomcoupland
+
+# Theme and plugins — all supported natively by GitHub Pages, no workflow needed
+theme: minima
+plugins:
+  - jekyll-feed      # /feed.xml
+  - jekyll-seo-tag   # Open Graph + Twitter card tags for link previews
+  - jekyll-sitemap   # /sitemap.xml
+
+markdown: kramdown
+kramdown:
+  input: GFM
+
+permalink: /:year/:month/:title/
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
