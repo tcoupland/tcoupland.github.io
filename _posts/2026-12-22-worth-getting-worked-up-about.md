@@ -1,6 +1,6 @@
 ---
 title: "This time it actually is worth getting worked up about"
-description: "Your own one or two sentences here"
+description: "A wild year of new experiences and getting back into the learning mindset"
 image: /assets/worth-getting-worked-up-about.png
 ---
 
