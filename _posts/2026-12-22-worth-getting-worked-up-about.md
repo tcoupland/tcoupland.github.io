@@ -1,7 +1,7 @@
 ---
-title: "Learning to learn, again"
-description: "A year of AI at Paddle, returning to fiction with an LLM as a writing partner, and what that might teach us about how junior engineers will learn."
-image: /assets/learning-to-learn-again.png
+title: "This time it actually is worth getting worked up about"
+description: "Your own one or two sentences here"
+image: /assets/worth-getting-worked-up-about.png
 ---
 
 What an incredibly exciting year it's been all round. I started the year by getting on a plane for a week in Portugal, scanning around in London Gatwick for anyone wearing Paddle swag. A very odd first day in a new job. After getting introduced to a hundred different people, and forgetting all but a very few names, and those mostly attached to the wrong person, I found myself among a group of interesting, kind, curious folks, all abuzz for the year ahead. The topic on many lips was AI, like everywhere. Although I did get to regale some lucky folks with my realisation that the score in Aliens and Star Trek Wrath of Khan are similar in many places. It turns out the same composer worked on both, and was given only a couple weeks on Aliens, and just had to make do. A good test of personal compatibility an anecdote like that.
@@ -21,3 +21,5 @@ So I've been having a long running conversation with an LLM about reading and wr
 Anyway, I digress. The point is that by using the LLMs in this way, I've not only returned to a long dormant, yet fulfilling hobby, but also am learning about how to use them to learn. I'm gaining confidence in my writing. I was able to get a win, by getting my first [story](https://365tomorrows.com/2026/05/20/the-last-man-2/) up on 365tomorrows in over a decade. Something I'm really pleased about. Now I'm starting to change my LLM use in my writing. I was sharing first drafts, and using the LLM as an editor to help shape things, this really helped to get me started again. Now I'm pushing myself to only share a second draft, working to deploy the skills I've been learning with it. I think I'll feel proud of my progression when the feedback reduces to vague pointers, rather than specific faults. They always have to say something after all. When or if, I find the time to reach higher, for longer pieces, I'm sure the balance will go back and forth, as I use the tool as training wheels for the new skills needed. There are some patterns here I'm looking to generalise to help more junior folks, but the genuine experience of it I think is the most valuable thing. It will help me empathise better with people at the beginning of their careers. Keen to learn, but not sure how.
 
 Next year is shaping up to be even more exciting. The technology continues to develop and is reaching astonishing levels of capability. How we work together to harness it and deliver value will become ever more critical. I've got a backlog of story ideas, and larger concepts, that I'm excited to work on. Now, though, it's time for some rest, with lashings of port and cheese and merriment with friends and family.
+
+Merry Christmas!
