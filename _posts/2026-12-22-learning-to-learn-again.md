@@ -1,6 +1,7 @@
 ---
 title: "Learning to learn, again"
 description: "A year of AI at Paddle, returning to fiction with an LLM as a writing partner, and what that might teach us about how junior engineers will learn."
+image: /assets/learning-to-learn-again.png
 ---
 
 What an incredibly exciting year it's been all round. I started the year by getting on a plane for a week in Portugal, scanning around in London Gatwick for anyone wearing Paddle swag. A very odd first day in a new job. After getting introduced to a hundred different people, and forgetting all but a very few names, and those mostly attached to the wrong person, I found myself among a group of interesting, kind, curious folks, all abuzz for the year ahead. The topic on many lips was AI, like everywhere. Although I did get to regale some lucky folks with my realisation that the score in Aliens and Star Trek Wrath of Khan are similar in many places. It turns out the same composer worked on both, and was given only a couple weeks on Aliens, and just had to make do. A good test of personal compatibility an anecdote like that.
