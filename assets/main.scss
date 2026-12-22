@@ -1,0 +1,60 @@
+---
+# Overrides minima's stylesheet. Light palette via variables, dark via media query.
+---
+
+// Light: warm paper, charcoal text, amber accents (matching the card and favicon)
+$text-color:       #1f2328;
+$background-color: #faf8f4;
+$brand-color:      #9a5a12;   // darker amber so links stay readable on light
+$grey-color:       #6b7179;
+$grey-color-light: #e8e3da;
+$grey-color-dark:  #3a4048;
+
+@import "minima";
+
+$amber:   #e0a458;
+
+.site-header { border-top-color: $amber; }
+.site-title, .site-title:visited { font-weight: 400; letter-spacing: -0.5px; }
+blockquote { border-left-color: $amber; }
+pre, code { background-color: #f2eee6; }
+.highlight { background: #f2eee6; }
+::selection { background: rgba(224, 164, 88, 0.35); }
+
+// Dark: follows the reader's system setting
+@media (prefers-color-scheme: dark) {
+  $d-bg:     #1f2328;
+  $d-raised: #262b31;
+  $d-text:   #e6e3de;
+  $d-muted:  #9aa1a9;
+  $d-line:   #343a42;
+
+  body { background-color: $d-bg; color: $d-text; }
+
+  .site-header { border-bottom-color: $d-line; }
+  .site-title, .site-title:visited { color: #f5f5f5; }
+  .site-nav .page-link { color: $d-text; }
+  .site-nav { background-color: $d-bg; border-color: $d-line; }
+  .site-nav .menu-icon > svg path { fill: $d-text; }
+
+  a { color: $amber; }
+  a:visited { color: #c9914a; }
+  a:hover { color: #f5f5f5; }
+
+  .post-meta, .footer-col-wrapper, .rss-subscribe { color: $d-muted; }
+  .svg-icon { fill: $d-muted; }
+  .site-footer { border-top-color: $d-line; }
+  .site-footer .footer-heading { color: $d-text; }
+
+  blockquote { color: $d-muted; }
+  hr { border-color: $d-line; }
+  pre, code, .highlight { background-color: $d-raised; border-color: $d-line; color: $d-text; }
+  .highlight .err { background: none; color: #ff7b72; }
+
+  table { color: $d-text; border-color: $d-line; }
+  table th { background-color: $d-raised; border-color: $d-line; }
+  table td { border-color: $d-line; }
+  table tr:nth-child(even) { background-color: #23282e; }
+
+  ::selection { background: rgba(224, 164, 88, 0.4); }
+}
