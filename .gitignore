@@ -2,3 +2,6 @@ _site/
 .jekyll-cache/
 .sass-cache/
 Gemfile.lock
+
+# Drafts stay on this machine; the repo is public
+_drafts/

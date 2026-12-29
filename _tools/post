@@ -1,0 +1,198 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["pillow"]
+# ///
+"""Little helper for the blog.
+
+  _tools/post new "My post title"     start a draft in _drafts/
+  _tools/post card <file>             (re)make the preview card for a post or draft
+  _tools/post publish <draft>         date it, move it to _posts/, make its card
+  _tools/post default-card            remake assets/og-default.png from _config.yml
+
+Run from the repo root. Needs uv (brew install uv), or plain python3 with Pillow.
+"""
+import argparse, datetime, re, subprocess, sys, unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FONTS = ROOT / "_tools" / "fonts"
+ASSETS = ROOT / "assets"
+
+# Palette shared with the site theme and favicon
+BG, AMBER, TEXT, SUB, MUTED = "#1f2328", "#e0a458", "#f5f5f5", "#d0d5db", "#8b939c"
+W, H = 1200, 630
+
+
+# ---------- front matter ----------
+
+def read_post(path):
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    if not m:
+        sys.exit(f"{path}: no front matter found")
+    return m.group(1), m.group(2)
+
+def get_field(fm, key):
+    m = re.search(rf"^{key}:\s*(.*)$", fm, re.M)
+    if not m:
+        return None
+    v = m.group(1).strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+        v = v[1:-1]
+    return v
+
+def set_field(fm, key, value):
+    line = f"{key}: {value}"
+    if re.search(rf"^{key}:", fm, re.M):
+        return re.sub(rf"^{key}:.*$", line, fm, count=1, flags=re.M)
+    return fm.rstrip("\n") + "\n" + line
+
+def write_post(path, fm, body):
+    path.write_text(f"---\n{fm}\n---\n{body}", encoding="utf-8")
+
+def slugify(s):
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+def slug_of(path):
+    return re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
+
+def site_title():
+    cfg = (ROOT / "_config.yml").read_text(encoding="utf-8")
+    return get_field(cfg, "title") or "Blog", get_field(cfg, "author") or ""
+
+
+# ---------- cards ----------
+
+def font(name, size):
+    from PIL import ImageFont
+    return ImageFont.truetype(str(FONTS / f"{name}.otf"), size)
+
+def wrap(draw, text, f, width):
+    lines, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if draw.textlength(trial, font=f) <= width or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+def render_card(title, out, byline=True, subtitle=None):
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 16, H], fill=AMBER)
+
+    left, max_w = 96, W - 96 - 80
+    # Largest size at which the title fits in 3 lines (4 at the smallest size)
+    for size in range(104, 59, -4):
+        f = font("InterDisplay-Bold", size)
+        lines = wrap(d, title, f, max_w)
+        if len(lines) <= 3 or (size <= 60 and len(lines) <= 4):
+            break
+    lh = int(size * 1.18)
+
+    top, bottom = 60, 470 if byline else 560
+    block = lh * len(lines) + (int(size * 0.9) if subtitle else 0)
+    y = top + (bottom - top - block) // 2
+    for i, line in enumerate(lines):
+        accent = len(lines) > 1 and i == len(lines) - 1
+        d.text((left, y), line, font=f, fill=AMBER if accent else TEXT)
+        y += lh
+    if subtitle:
+        d.text((left + 4, y + 10), subtitle, font=font("Inter-Regular", 40), fill="#b8bec6")
+
+    if byline:
+        name, author = site_title()
+        fb, fr = font("Inter-SemiBold", 36), font("Inter-Regular", 36)
+        d.text((left + 4, 520), name, font=fb, fill=SUB)
+        if author:
+            x = left + 4 + d.textlength(name, font=fb) + 16
+            d.text((x, 520), f"·  {author}", font=fr, fill=MUTED)
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out)
+    return out
+
+
+# ---------- commands ----------
+
+def cmd_card(args):
+    path = Path(args.file)
+    fm, body = read_post(path)
+    title = get_field(fm, "title") or sys.exit(f"{path}: no title")
+    name = f"{slug_of(path)}.png"
+    # Drafts get a preview copy beside them (kept out of git); posts get the real one
+    is_draft = path.resolve().parent == (ROOT / "_drafts").resolve()
+    out = (ROOT / "_drafts" / name) if is_draft else (ASSETS / name)
+    render_card(title, out)
+    write_post(path, set_field(fm, "image", f"/assets/{name}"), body)
+    print(f"card: {out.relative_to(ROOT)}")
+    return out
+
+def cmd_new(args):
+    slug = args.slug or slugify(args.title)
+    path = ROOT / "_drafts" / f"{slug}.md"
+    if path.exists():
+        sys.exit(f"{path.relative_to(ROOT)} already exists")
+    path.parent.mkdir(exist_ok=True)
+    title = args.title.replace('"', '\\"')
+    path.write_text(
+        f'---\ntitle: "{title}"\ndescription: ""\n---\n\n', encoding="utf-8")
+    print(path.relative_to(ROOT))
+
+def cmd_publish(args):
+    src = Path(args.file)
+    date = args.date or datetime.date.today().isoformat()
+    dst = ROOT / "_posts" / f"{date}-{slug_of(src)}.md"
+    if dst.exists():
+        sys.exit(f"{dst.relative_to(ROOT)} already exists")
+    fm, _ = read_post(src)
+    if not get_field(fm, "description"):
+        print("note: description is empty (it's the text chat apps show under the link)")
+    tracked = subprocess.run(["git", "ls-files", "--error-unmatch", str(src)],
+                             cwd=ROOT, capture_output=True).returncode == 0
+    if tracked:
+        subprocess.run(["git", "mv", str(src), str(dst)], cwd=ROOT, check=True)
+    else:
+        src.rename(dst)
+    preview = ROOT / "_drafts" / f"{slug_of(src)}.png"
+    if preview.exists():
+        preview.unlink()
+    args.file = str(dst)
+    cmd_card(args)
+    print(f"post: {dst.relative_to(ROOT)}")
+    print("next: git add -A && git commit -m 'New post' && git push")
+
+def cmd_default(args):
+    name, author = site_title()
+    out = render_card(name, ASSETS / "og-default.png", byline=False,
+                      subtitle=f"by {author}" if author else None)
+    print(f"card: {out.relative_to(ROOT)}")
+
+def main():
+    p = argparse.ArgumentParser(description="Blog helper")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("new", help="start a draft")
+    n.add_argument("title")
+    n.add_argument("--slug", help="override the URL slug")
+    n.set_defaults(fn=cmd_new)
+    c = sub.add_parser("card", help="make the preview card for a post or draft")
+    c.add_argument("file")
+    c.set_defaults(fn=cmd_card)
+    pb = sub.add_parser("publish", help="move a draft into _posts and make its card")
+    pb.add_argument("file")
+    pb.add_argument("--date", help="YYYY-MM-DD, defaults to today")
+    pb.set_defaults(fn=cmd_publish)
+    d = sub.add_parser("default-card", help="remake assets/og-default.png")
+    d.set_defaults(fn=cmd_default)
+    args = p.parse_args()
+    args.fn(args)
+
+if __name__ == "__main__":
+    main()
